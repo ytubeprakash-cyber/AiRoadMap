@@ -80,6 +80,12 @@ Task 4 selected a learning rate from validation loss. Train again with the chose
 
 ![Four steps in saving and restoring a trained classifier, from retraining with the chosen learning rate through checking that original and reloaded scores match.](docs/images/week02-task05-checkpoint.png)
 
+## Week 3 · Backpropagation by hand
+
+The [Week 3 notebook](notebooks/week03_backprop.ipynb) starts with `a = 2`, `b = 3`, `c = a × b = 6`, and `loss = c² = 36`. In the backward pass, the local slopes are `2c = 12`, `dc/da = b = 3`, and `dc/db = a = 2`. The chain rule gives gradients `36` for `a` and `24` for `b`. The next exercise builds a small `Value` class to produce those gradients automatically.
+
+![Forward calculation and backward chain rule for two inputs.](docs/images/week03-backprop-by-hand.png)
+
 ## Week 1 · Check your results
 
 - **Matrix multiplication.** Compare the Python loop and NumPy outputs before comparing their timings. Benchmark times vary by machine.
