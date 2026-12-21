@@ -43,98 +43,83 @@ new loss       = (6.25 − 10)² = 14.0625
 
 **Why did the loss drop by 75%?** The prediction is now 3.75 away from the target, half the original gap of 7.5. Squaring half the gap gives one quarter of the loss. Each new step recomputes the gradient as the weight approaches `2`, where `5 × 2 = 10`.
 
-## Hands-on notebooks
+---
 
-Hands-on notebooks for the [AI Roadmap](https://airoadmap-taupe.vercel.app/#roadmap). Start with a dot product in NumPy, then use the same idea in PyTorch to turn an app session into four scores.
+![Why activation functions matter. Without ReLU the two layers form a straight line. ReLU introduces a bend at x = −1.5. Two ReLU neurons can then detect the two ways that binary inputs differ.](docs/images/why-activations-matter.svg)
 
-| Lab | What you’ll do |
-| --- | --- |
-| [Week 1 · NumPy and training math](notebooks/week01_numpy.ipynb) | Compare Python and NumPy matrix multiplication, summarize app launch times, and see how the learning rate changes a gradient descent step. |
-| [Week 2 · Your first forward pass](notebooks/week02_tensors.ipynb) | Pass two sessions through the same weights and biases. Predict the second row of output, then run the cell to check it. |
-| [Week 2 · Train a classifier](notebooks/week02_classifier.ipynb) | Train a model on simulated app sessions, compare it with a baseline, and plot loss curves for three learning rates. |
+## Why activation functions matter
 
-## Run the notebooks
+The first model learned to multiply by a single weight. What if the answer needs to rise, reach a peak, then fall? Think of a phone’s battery level while it charges and then runs on battery power. One straight line can’t describe both parts of that day.
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run the following commands. The lab uses Python 3.12.
+### 1. From a neuron to a network
 
-```bash
-git clone --branch branchx https://github.com/ytubeprakash-cyber/AiRoadMap.git
-cd AiRoadMap
-uv sync --locked
-uv run --locked pytest
-uv run --locked --with torch --with matplotlib jupyter lab
+A **neuron** multiplies each input by its own weight, adds the results, then adds a **bias**. The bias shifts the result even when all inputs are zero. For two inputs, the calculation is `z = w₁ × A + w₂ × B + b`. An **activation function** transforms that value before the neuron passes it on.
+
+A **layer** is a group of neurons working on the same inputs. In a **multilayer perceptron (MLP)**, each neuron in a fully connected layer receives every output from the previous layer.
+
+| Layer | Job | Example in an app |
+| --- | --- | --- |
+| Input | Supplies the measurements | Minutes in the app, crashes, days since the last visit |
+| Hidden | Combines measurements into intermediate features | A neuron might respond strongly to frequent crashes during short sessions |
+| Output | Turns those features into a prediction | Estimated probability of uninstalling the app |
+
+### 2. Why 100 layers can still draw one straight line
+
+Follow the left graph. The first layer computes `2x + 3`. The second multiplies that result by 4 and adds 5.
+
+```text
+y = 4 × (2x + 3) + 5
+  = 8x + 12 + 5
+  = 8x + 17
 ```
 
-The last command includes PyTorch and Matplotlib for Week 2. In JupyterLab, open a notebook from the table above, select the project’s Python kernel, and choose **Kernel → Restart Kernel and Run All Cells**.
+A weighted sum plus a bias is an **affine transformation**. Combining any number of affine layers still gives one affine transformation. In this example, every extra unit of input adds exactly 8 to the output, wherever you start.
 
-## Week 2 · From session data to four scores
+**Computational cost** describes how much work the model does. **Expressiveness** describes which patterns it can represent. Evaluating 100 affine layers can take more work while still giving a single straight line for one input and one output.
 
-Each row of `X` holds three measurements in order: minutes in the app, screens visited, and clicks. Each column of `W` supplies the weights for one score. With two sessions and four scores, `X @ W` has shape `(2, 4)`. Adding `bias` adds the same four values to each row.
+### 3. What ReLU changes
 
-| Session input | Weighted sums (`X @ W`) | After adding `[10, 20, 30, 40]` |
-| --- | --- | --- |
-| `[1, 2, 3]` | `[1, 2, 3, 6]` | `[11, 22, 33, 46]` |
-| `[4, 5, 6]` | `[4, 5, 6, 15]` | `[14, 25, 36, 55]` |
+**ReLU** stands for **Rectified Linear Unit**. It applies the same rule to each value it receives.
 
-Follow the fourth column in the infographic. All three weights are 1, so the second session’s fourth score is `4 + 5 + 6 + 40 = 55`.
+```python
+def relu(z):
+    return max(0, z)
+```
 
-![Forward pass walkthrough showing the weight matrix, the bias added to each score, and where the calculation fits in a training loop.](docs/images/first-forward-pass.png)
+On the right graph, ReLU sits between the two layers. Try following one row at a time.
 
-## Week 2 Task 2 — Let PyTorch compute the gradient
+| Input `x` | First layer `2x + 3` | After ReLU | Final output `4 × ReLU(2x + 3) + 5` |
+| ---: | ---: | ---: | ---: |
+| −3 | −3 | 0 | 5 |
+| −2 | −1 | 0 | 5 |
+| −1.5 | 0 | 0 | 5 |
+| −1 | 1 | 1 | 9 |
+| 0 | 3 | 3 | 17 |
 
-Think of `w` as a slider starting at 1. To estimate the slope of `loss = (w - 3) ** 2`, try two nearby settings while keeping the original weight at 1. With `epsilon = 0.001`, those settings are 0.999 and 1.001. They are **two tiny steps apart**, so the denominator is `2 * epsilon`.
+**Why does the line bend at −1.5?** That’s where `2x + 3` crosses zero. Below that point, ReLU returns zero and the second layer adds 5. Above it, the output rises by 8 for each extra unit of input. That change in slope is **nonlinearity**.
 
-Going from left to right, the loss falls by 0.008 while the weight increases by 0.002. Their ratio is −4, the same gradient PyTorch puts in `w.grad` after `loss.backward()`. With a learning rate of 0.1, the next weight is 1.4 and the loss falls from 4.00 to 2.56.
+ReLU acts like an `if` statement inside a neuron. Both layers still run. During training, backpropagation computes gradients and the optimizer adjusts the weights and biases. Those adjustments can move the bend.
 
-![Number line showing the two epsilon steps around 1, the slope calculation, and the weight update using PyTorch’s gradient.](docs/images/week02-task02-gradient.png)
+### 4. How two neurons solve XOR
 
-## Week 2 Task 3 — Train your first classifier
+**XOR** means “exactly one input is 1.” A single straight line can’t separate the two matching pairs from the two differing pairs because the pairs in each group sit at opposite corners of a square.
 
-Will a user return tomorrow? Follow one session through the infographic. The green card shows how the synthetic dataset gets its answer. The orange card shows the model’s guess using example starting weights. The model sees the session and its label during training. It has to learn its own weights.
+Give each hidden neuron one pattern to detect. The first responds when `A > B`. The second responds when `B > A`. The output adds their responses.
 
-![Worked classifier example. For the session [1, 0, −1], the hidden rule gives label 1, while the model scores it −0.2 and predicts 0. The training loop uses the average loss across 210 sessions to update three weights and a bias.](docs/images/week02-task03-classifier.png)
+```python
+def xor_mlp(a, b):
+    h1 = relu(a - b)
+    h2 = relu(b - a)
+    return h1 + h2
+```
 
-**What changes on the next pass?** The session and its correct label stay the same. Task 1’s forward pass gives a score. Task 2’s gradients tell the optimizer how to adjust each weight and the bias. Next time the model sees that session, the updated weights can give it a different score.
+| A | B | `ReLU(A − B)` | `ReLU(B − A)` | Output |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 | 0 | 0 | 0 |
+| 0 | 1 | 0 | 1 | 1 |
+| 1 | 0 | 1 | 0 | 1 |
+| 1 | 1 | 0 | 0 | 0 |
 
-**How do you check progress?** Compare training loss at epochs 1 and 100. Then check whether the model predicts the 45 validation labels more accurately than always guessing the most common training label. Save the 45 test sessions for the final evaluation.
+**Try removing ReLU.** The output becomes `(A − B) + (B − A)`, which always equals zero. With ReLU, the negative term becomes zero before it can cancel the positive one.
 
-### Did my classifier learn?
-
-Validation loss fell from 0.543 to 0.306. On the same 45 validation sessions, the classifier made 41 correct predictions and the majority-label baseline made 20.
-
-![Training and validation loss across four epochs, followed by validation accuracy of 91.1% versus 44.4% for the baseline.](docs/images/week02-task03-results.png)
-
-## Week 2 Task 4 — Compare learning rates
-
-Train fresh models with learning rates of 0.01, 0.1, and 1.0. Give every run the same data split, starting weights, and 100 epochs. Record training and validation losses after each update, then select the rate with the lowest validation loss at epoch 100.
-
-**Training loss** is the average prediction error on the 210 sessions the model learns from. The optimizer updates its weights using gradients computed from these sessions. A falling training loss shows that the model is fitting its practice examples better.
-
-**Validation loss** is the average prediction error on 45 separate sessions that the optimizer does not use for weight updates. Check it after each epoch to see how the model handles unseen examples. Compare the final validation losses to select a learning rate. If training loss falls while validation loss rises, the model may be overfitting.
-
-The infographic uses illustrative curves to explain the axes, colors, and endpoint comparison. Use the notebook’s measured curves to choose your rate.
-
-![Learning rate comparison with illustrated training and validation loss curves, a guide to the graph axes, and the final validation loss selection rule.](docs/images/week02-task04-learning-rates.png)
-
-[Open the learning rate curve reference]<img width="640" height="360" alt="How learning rate shapes the loss curves" src="https://github.com/user-attachments/assets/327d743a-ec08-44f5-ada4-1a63dec37e79" />
-
-
-## Week 2 Task 5 — Save and reload a checkpoint
-
-Task 4 selected a learning rate from validation loss. Train again with the chosen rate, then save the learned weights and bias alongside the optimizer settings and completed epoch. Load those saved values into fresh model and optimizer objects. Score the same validation sessions with both models to check that the predictions match.
-
-![Four steps in saving and restoring a trained classifier, from retraining with the chosen learning rate through checking that original and reloaded scores match.](docs/images/week02-task05-checkpoint.png)
-
-## Week 3 · Backpropagation by hand
-
-The [Week 3 notebook](notebooks/week03_backprop.ipynb) starts with `a = 2`, `b = 3`, `c = a × b = 6`, and `loss = c² = 36`. In the backward pass, the local slopes are `2c = 12`, `dc/da = b = 3`, and `dc/db = a = 2`. The chain rule gives gradients `36` for `a` and `24` for `b`. The next exercise builds a small `Value` class to produce those gradients automatically.
-
-![Forward calculation and backward chain rule for two inputs.](docs/images/week03-backprop-by-hand.png)
-
-## Week 1 · Check your results
-
-- **Matrix multiplication.** Compare the Python loop and NumPy outputs before comparing their timings. Benchmark times vary by machine.
-- **Launch times.** The sample has a mean of 200 ms and a population variance of 5,000 ms². Of the observed launches, 40% took longer than 200 ms.
-- **Gradient descent.** Starting from a loss of 4.00, one update at a learning rate of 0.1 brings it down to 2.56. Try 1.1 and watch the step overshoot, raising the loss to 5.76.
-
-The [linear algebra helpers](src/modelcraft_lab/linalg.py) and [JSONL utilities](src/modelcraft_lab/jsonl.py) have [tests](tests/). Use the [sample JSONL file](data/sample.jsonl) to practice reading one record at a time.
+We chose these weights by hand. The next exercise is to start with random weights and train an MLP to discover a solution from the four examples.
