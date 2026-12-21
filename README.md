@@ -2,6 +2,14 @@
 
 A responsive, dependency-free website to track a custom 24-week applied AI / LLM engineering roadmap. Includes five interactive labs, 120 tasks with key concepts per week, five portfolio project briefs, experiment logging, a learning journal, 20 interview questions with answer guides, confidence ratings, resources and JSON backups.
 
+## Study room
+
+[Explore XOR](https://airoadmap-taupe.vercel.app/#overview/xor) · [Trace gradients](https://airoadmap-taupe.vercel.app/#overview/backward) · [Count character pairs](https://airoadmap-taupe.vercel.app/#overview/bigram)
+
+The study room reproduces the seed-14 run from [the Python walkthrough](https://github.com/ytubeprakash-cyber/AiRoadMap/blob/branchx/README.md#watch-the-machine-learn). Select an input row to follow its hidden values. Compare step 11 with step 200, then turn ReLU off. The embedded video includes an example of a single parameter update. The next two lessons cover a shared gradient and an editable character bigram.
+
+Use **Study this week** in the roadmap to focus on any of the 24 weeks. Checkboxes keep their original IDs. Each week has a recall question with an answer you can reveal, and notes are included in your JSON backup.
+
 ## Run locally
 
 Use Node.js 20+:
@@ -22,11 +30,11 @@ Open http://localhost:3000. Alternatively serve `dist` with any static web serve
 3. Select framework **Other**, build command `npm run build`, output directory `dist`. No environment variables or install dependencies are required.
 4. Deploy. The included `vercel.json` sets build/output options.
 
-Or run `npx vercel` from this folder, then `npx vercel --prod` after reviewing the preview. A Vercel account is required. This package has not been deployed for you.
+Or run `npx vercel` from this folder, then `npx vercel --prod` after reviewing the preview. A Vercel account is required.
 
 ## Data and backups
 
-All progress is saved in browser localStorage under `modelcraft-v1`. No account, backend, API keys or cloud sync. Different devices, browsers and domains have separate progress. Export JSON regularly; import it on your production domain. Import asks before replacing existing progress. Private/incognito storage may be temporary. Clearing browser data removes progress. The app does not execute training jobs or verify project completion.
+All progress is saved in browser localStorage under `modelcraft-v1`. No account, backend, API keys or cloud sync. Different devices, browsers and domains have separate progress. Export JSON regularly; import it on your production domain. Import asks before replacing existing progress. Private/incognito storage may be temporary. Clearing browser data removes progress. The small XOR model trains in the browser. Project completion remains self-reported.
 
 ## Interactive labs
 

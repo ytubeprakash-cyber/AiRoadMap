@@ -1,8 +1,8 @@
 import vm from 'node:vm';import{readFileSync}from'node:fs';import assert from'node:assert/strict';
 const elements=new Map();const storage=new Map();
-const document={querySelector:s=>{if(!elements.has(s))elements.set(s,{innerHTML:'',textContent:'',classList:{add(){},remove(){}}});return elements.get(s)},addEventListener(){}};
+const document={querySelectorAll:()=>[],querySelector:s=>{if(!elements.has(s))elements.set(s,{innerHTML:'',textContent:'',value:s==='#input-a'?'2':s==='#words'?'banana':'',checked:false,style:{},parentElement:{setAttribute(){}},classList:{add(){},remove(){}}});return elements.get(s)},addEventListener(){}};
 const context=vm.createContext({document,location:{hash:''},window:{addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},console,Date,JSON,setTimeout,Number,Math,Object,String,Array,confirm:()=>true});
-vm.runInContext(readFileSync('curriculum.js','utf8')+'\n'+readFileSync('labs.js','utf8')+'\n'+readFileSync('app.js','utf8'),context);
+vm.runInContext(readFileSync('curriculum.js','utf8')+'\n'+readFileSync('labs.js','utf8')+'\n'+readFileSync('recall.js','utf8')+'\n'+readFileSync('study.js','utf8')+'\n'+readFileSync('app.js','utf8'),context);
 vm.runInContext(`
 if(weeks.length!==24||weeks.reduce((n,w)=>n+w.tasks.length,0)!==120)throw Error('Invalid curriculum');
 for(const p of navigation){location.hash='#'+p[0];filter='All';render();if(!$('#content').innerHTML.length)throw Error('Empty view '+p[0])}
@@ -15,9 +15,32 @@ for(const w of weeks)if(!resources[w.resource])throw Error('Missing resource '+w
 {const L=samplingTokens.map(t=>t[1]);const g=sampleDist(L,0,10,1).final;if(g[0]!==1||g.filter(Boolean).length!==1)throw Error('Greedy');const k=sampleDist(L,1,3,1).final;if(k.filter(Boolean).length!==3||Math.abs(k.reduce((a,b)=>a+b)-1)>1e-9)throw Error('top-k');const p=sampleDist(L,1,10,0.5).final;if(p.filter(Boolean).length>=10)throw Error('top-p')}
 {if(retrieve('android main thread blocked')[0].title!=='Android ANR')throw Error('Retrieval rank');if(retrieve('memory during generation')[0].title!=='KV cache')throw Error('Retrieval KV')}
 if(agentSteps.length!==4||agentSteps.at(-1).stop!=='end_turn')throw Error('Agent steps');
-state.done['1-0']=true;save();if(total()!==1)throw Error('Progress count');
+if(recall.length!==weeks.length)throw Error('Recall coverage');
+for(const w of weeks){
+ if(!recallCard(w.id).includes(recall[w.id-1][1])||!weekRoom(w).includes(w.title))throw Error('Week room');
+}
+for(const l of lessons){
+ location.hash='#overview/'+l[0];render();
+ if(!$('#content').innerHTML.includes(l[2]))throw Error('Lesson missing');
+}
+if(!$('#distribution').innerHTML.includes('66.7%'))throw Error('Bigram display');
+const bm=pairsFor('banana'), dist=followers(bm,'a',0);
+if(dist[0].c!=='n'||dist[0].p!==2/3||dist[1].c!=='$')throw Error('End token');
+if(followers(bm,'a',1)[0].p!==3/7||pairsFor('ana bob').counts.get('a').has('b'))throw Error('Boundaries');
+if(![29,96,'2/3'].every((s,i)=>checkGuess(i,String(s)).startsWith('Correct')))throw Error('Feedback');
+const [linear,relu]=runs;
+if(relu.findIndex(r=>r.rows.every(v=>v.correct))!==11||Math.abs(relu[200].mse-8.353601672757345e-7)>1e-12||Math.abs(linear[200].mse-0.2500056906275651)>1e-10)throw Error('Seed 14 parity');
+location.hash='#overview/xor';render();
+$('#step').value='200';$('#step').oninput();$('#step').onchange();
+if($('#mse').textContent!=='0.00000084'||state.study.xor.step!==200)throw Error('Slider');
+location.hash='#overview/backward';render();$('#input-a').value=4;$('#input-a').oninput();$('#reverse').onclick();
+if(!$('#reverse-result').innerHTML.includes('96'))throw Error('Reverse pass');
+if(!tasks(weeks[3]).startsWith('<label')||tasks(weeks[3]).indexOf('4-1')>tasks(weeks[3]).indexOf('4-0'))throw Error('Split before training');
+state.notes['recall-3']='<hello>';if(!recallCard(3).includes('&lt;hello&gt;'))throw Error('Unsafe recall text');
+state.done['1-0']=true;
+if(tasks(weeks[0],2).includes('1-0')||!tasks(weeks[0],2).includes('1-2'))throw Error('Unfinished tasks');save();if(total()!==1)throw Error('Progress count');
 if(!validImport(JSON.parse(JSON.stringify(state))))throw Error('Roundtrip validation');
 if(validImport({version:1}))throw Error('Invalid backup accepted');
 state.sessions.push({date:'2026-11-17',week:'<script>',minutes:1,text:'bad'});if(validImport(state))throw Error('Invalid session accepted');
 `,context);
-assert.ok(storage.size===1);console.log('PASS: eight views, five labs (GD, BPE, sampling, retrieval, agent logic), 24 weeks / 120 tasks with concepts, progress, backup roundtrip and invalid-import rejection.');
+assert.ok(storage.size===1);console.log('PASS: nine views, five labs (GD, BPE, sampling, retrieval, agent logic), 24 weeks / 120 tasks with concepts, progress, backup roundtrip and invalid-import rejection.');

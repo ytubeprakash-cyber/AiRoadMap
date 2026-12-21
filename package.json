@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node serve.mjs",
     "build": "node build.mjs",
-    "check": "node --check app.js && node --check curriculum.js && node --check labs.js",
+    "check": "node --check app.js && node --check curriculum.js && node --check labs.js && node --check study.js && node --check recall.js",
     "test": "node verify.mjs"
   }
 }
