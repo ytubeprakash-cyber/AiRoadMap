@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="864" viewBox="0 0 1080 864" role="img" aria-labelledby="title desc">
+  <title id="title">Why activation functions matter</title>
+  <desc id="desc">Two affine layers reduce to y = 8x + 17. Inserting ReLU between them makes the output flat at 5 until x reaches −1.5, then it rises. Below, two ReLU neurons detect opposite differences between binary inputs. For A = 1 and B = 0, their outputs are 1 and 0, giving XOR = 1.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#101f35"/><stop offset="1" stop-color="#091320"/>
+    </linearGradient>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.3" fill="#93acce" opacity=".22"/>
+    </pattern>
+    <style>
+      text { font-family:Arial,'Liberation Sans',sans-serif; fill:#f7faff }
+      .heading { font-size:26px; font-weight:700 }
+      .body { font-size:21px; fill:#c3d2e5 }
+      .eq { font-size:24px; font-weight:700 }
+      .small { font-size:18px; fill:#bfd0e4 }
+
+      .gold { fill:#ffbd72 }
+      .blue { fill:#8bcfff }
+      .mint { fill:#60e7c4 }
+    </style>
+  </defs>
+  <rect width="1080" height="864" rx="24" fill="url(#bg)"/>
+  <rect x="800" y="10" width="245" height="118" fill="url(#dots)"/>
+  <text x="42" y="66" font-size="48" font-weight="700" letter-spacing="-1.4">Why activation functions matter</text>
+  <text x="44" y="108" font-size="24" fill="#c3d2e5" style="fill:#c3d2e5">What changes when we put ReLU between two layers?</text>
+  <g stroke-width="2.5">
+    <path d="M838 45L928 29L1018 68L928 107L838 45L928 68L838 91L928 29 M838 91L928 107 M928 68H1018" fill="none" stroke="#547693"/>
+    <g fill="#203b57" stroke="#8bcfff"><circle cx="838" cy="45" r="13"/><circle cx="838" cy="91" r="13"/></g>
+    <g fill="#322e2c" stroke="#ffbd72"><circle cx="928" cy="29" r="13"/><circle cx="928" cy="68" r="13"/><circle cx="928" cy="107" r="13"/></g>
+    <circle cx="1018" cy="68" r="16" fill="#123a3b" stroke="#60e7c4"/>
+  </g>
+  <path d="M44 137H1036 M540 163V540 M44 563H1036" stroke="#34495f" stroke-width="1.5"/>
+  <g transform="translate(0 0)">
+    <text x="44" y="188" class="heading gold">Without ReLU</text>
+    <text x="44" y="226" class="eq">y = 4 × (2x + 3) + 5 = 8x + 17</text>
+    <g fill="none" stroke="#354c65" stroke-width="1.3">
+      <path d="M96 278H496 M96 398H496 M96 455.6H496 M96 254V458 M216 254V458 M496 254V458" stroke-dasharray="4 5"/>
+      <path d="M96 422H504 M336 254V462" stroke="#8ba4c1" stroke-width="1.7"/>
+    </g>
+    <g class="small" text-anchor="end">
+      <text x="80" y="284">30</text><text x="80" y="404">5</text><text x="80" y="428">0</text>
+      <text x="80" y="461.6">−7</text>
+    </g>
+    <g class="small" text-anchor="middle">
+      <text x="96" y="486">−3</text><text x="216" y="486" class="small">−1.5</text>
+      <text x="336" y="486">0</text><text x="496" y="486">2</text>
+    </g>
+    <text x="350" y="265" class="small">y</text><text x="514" y="429" class="small">x</text>
+    <path d="M96 455.6L496 263.6" fill="none" stroke="#ffbd72" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="106" y="325" class="eq gold">Slope = 8</text>
+    <text x="44" y="533" class="body">Both layers reduce to one straight line.</text>
+  </g>
+  <g transform="translate(520 0)">
+    <text x="44" y="188" class="heading mint">With ReLU</text>
+    <text x="44" y="226" class="eq">y = 4 × ReLU(2x + 3) + 5</text>
+    <g fill="none" stroke="#354c65" stroke-width="1.3">
+      <path d="M96 278H496 M96 398H496 M96 455.6H496 M96 254V458 M216 254V458 M496 254V458" stroke-dasharray="4 5"/>
+      <path d="M96 422H504 M336 254V462" stroke="#8ba4c1" stroke-width="1.7"/>
+    </g>
+    <g class="small" text-anchor="end">
+      <text x="80" y="284">30</text><text x="80" y="404">5</text><text x="80" y="428">0</text>
+      <text x="80" y="461.6">−7</text>
+    </g>
+    <g class="small" text-anchor="middle">
+      <text x="96" y="486">−3</text><text x="216" y="486" class="mint">−1.5</text>
+      <text x="336" y="486">0</text><text x="496" y="486">2</text>
+    </g>
+    <text x="350" y="265" class="small">y</text><text x="514" y="429" class="small">x</text>
+    <path d="M96 398H216L496 263.6" fill="none" stroke="#60e7c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="216" cy="398" r="8" fill="#60e7c4" stroke="#101f35" stroke-width="3"/>
+    <path d="M216 381V340H155" fill="none" stroke="#60e7c4" stroke-width="1.8"/>
+    <text x="110" y="325" class="eq mint">Bend at x = −1.5</text>
+    <text x="44" y="533" class="body">The output stays at 5, then rises.</text>
+  </g>
+  <text x="44" y="612" font-size="32" font-weight="700">Two ReLU neurons can solve XOR</text>
+  <text x="44" y="647" class="body">XOR returns 1 when the two bits differ. Follow one example through the hidden layer.</text>
+  <g stroke="#7290b1" stroke-width="2.5" fill="none" stroke-linejoin="round">
+    <path d="M163 706H340 M163 795H340 M163 706L340 795 M163 795L340 706 M661 706L821 750L661 795 M816 741L825 750L816 759"/>
+  </g>
+  <g stroke-width="2">
+    <g fill="#203b57" stroke="#8bcfff"><rect x="44" y="678" width="120" height="56" rx="14"/><rect x="44" y="767" width="120" height="56" rx="14"/></g>
+    <g fill="#1a2e43" stroke="#547693"><rect x="340" y="678" width="322" height="56" rx="14"/><rect x="340" y="767" width="322" height="56" rx="14"/></g>
+    <rect x="833" y="707" width="203" height="86" rx="18" fill="#123a3b" stroke="#60e7c4"/>
+  </g>
+  <g text-anchor="middle" class="eq">
+    <text x="104" y="714" class="blue">A = 1</text><text x="104" y="803" class="blue">B = 0</text>
+    <text x="501" y="714">ReLU(A − B) = <tspan class="mint">1</tspan></text>
+    <text x="501" y="803">ReLU(B − A) = <tspan class="gold">0</tspan></text>
+    <text x="934" y="738" font-size="18" class="mint">XOR OUTPUT</text>
+    <text x="934" y="776" font-size="30">1 + 0 = 1</text>
+  </g>
+</svg>
