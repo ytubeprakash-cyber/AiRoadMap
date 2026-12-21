@@ -2,7 +2,7 @@ import vm from 'node:vm';import{readFileSync}from'node:fs';import assert from'no
 const elements=new Map();const storage=new Map();
 const document={querySelectorAll:()=>[],querySelector:s=>{if(!elements.has(s))elements.set(s,{innerHTML:'',textContent:'',value:s==='#input-a'?'2':s==='#words'?'banana':'',checked:false,style:{},parentElement:{setAttribute(){}},classList:{add(){},remove(){}}});return elements.get(s)},addEventListener(){}};
 const context=vm.createContext({document,location:{hash:''},window:{addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},console,Date,JSON,setTimeout,Number,Math,Object,String,Array,confirm:()=>true});
-vm.runInContext(readFileSync('curriculum.js','utf8')+'\n'+readFileSync('labs.js','utf8')+'\n'+readFileSync('recall.js','utf8')+'\n'+readFileSync('study.js','utf8')+'\n'+readFileSync('app.js','utf8'),context);
+vm.runInContext(readFileSync('curriculum.js','utf8')+'\n'+readFileSync('labs.js','utf8')+'\n'+readFileSync('recall.js','utf8')+'\n'+readFileSync('study.js','utf8')+'\n'+readFileSync('progress.js','utf8')+'\n'+readFileSync('app.js','utf8'),context);
 vm.runInContext(`
 if(weeks.length!==24||weeks.reduce((n,w)=>n+w.tasks.length,0)!==120)throw Error('Invalid curriculum');
 for(const p of navigation){location.hash='#'+p[0];filter='All';render();if(!$('#content').innerHTML.length)throw Error('Empty view '+p[0])}
@@ -37,8 +37,24 @@ location.hash='#overview/backward';render();$('#input-a').value=4;$('#input-a').
 if(!$('#reverse-result').innerHTML.includes('96'))throw Error('Reverse pass');
 if(!tasks(weeks[3]).startsWith('<label')||tasks(weeks[3]).indexOf('4-1')>tasks(weeks[3]).indexOf('4-0'))throw Error('Split before training');
 state.notes['recall-3']='<hello>';if(!recallCard(3).includes('&lt;hello&gt;'))throw Error('Unsafe recall text');
-state.done['1-0']=true;
-if(tasks(weeks[0],2).includes('1-0')||!tasks(weeks[0],2).includes('1-2'))throw Error('Unfinished tasks');save();if(total()!==1)throw Error('Progress count');
+const allKeys=weeks.flatMap(w=>w.tasks.map((_,i)=>w.id+'-'+i));
+const publishedCount=publishedTaskIds.length;
+if(new Set(publishedTaskIds).size!==publishedCount||!publishedTaskIds.every(key=>allKeys.includes(key)))throw Error('Invalid published IDs');
+if(total()!==publishedCount)throw Error('Clean device baseline');
+const publishedKey=publishedTaskIds[0], openKey=allKeys.find(k=>!publishedTasks.has(k));
+const oldBackup=blank();
+oldBackup.done[publishedKey]=false;
+oldBackup.notes.example='my note';
+oldBackup.settings.hours=9;
+if(openKey)oldBackup.done[openKey]=true;
+state=migrate(JSON.parse(JSON.stringify(oldBackup)));
+if(!taskDone(publishedKey)||total()!==publishedCount+Number(!!openKey)||state.notes.example!=='my note'||state.settings.hours!==9)throw Error('Legacy merge');
+if(!tasks(weeks[0]).includes('checked disabled')||tasks(weeks[0],2).includes('1-0'))throw Error('Published task display');
+state.done[publishedKey]=true;
+if(total()!==publishedCount+Number(!!openKey))throw Error('Duplicate');
+state=blank();save();
+if(total()!==publishedCount)throw Error('Fresh backup');
+
 if(!validImport(JSON.parse(JSON.stringify(state))))throw Error('Roundtrip validation');
 if(validImport({version:1}))throw Error('Invalid backup accepted');
 state.sessions.push({date:'2026-11-17',week:'<script>',minutes:1,text:'bad'});if(validImport(state))throw Error('Invalid session accepted');

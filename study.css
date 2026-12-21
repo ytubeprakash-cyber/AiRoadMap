@@ -71,6 +71,11 @@ button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{o
 .rhythm{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .rhythm p,.rhythm h3{margin:0;font-size:14px}
 .task,.week-body .links,.deliverable{font-size:14px}
+.task.published span{color:#446055;text-decoration:none}
+.task.published input{opacity:1;appearance:none;display:grid;place-items:center;background:#19765d;border-radius:5px;margin:2px 3px 0;cursor:default}
+.task.published input:checked::before{content:"✓";font:bold 12px sans-serif;color:white}
+.task.published small{margin:0 0 0 auto;color:#18654e;background:#e6f5ef;padding:2px 7px;border-radius:7px;font-size:11px}
+@media(max-width:520px){.task.published small{display:none}}
 .week{scroll-margin-top:12px}
 .week .concepts,.week small,.phase small{font-size:12px}
 .week summary .chip{flex-shrink:0}

@@ -33,7 +33,9 @@ function stopTraining(){
  if(playing!==null){clearInterval(playing);playing=null;}
 }
 function activeLesson(){
- const key=location.hash.split('/')[1] || state.study?.last || (focusWeek().id>4?'week':focusWeek().id===4?'bigram':'xor');
+ const focus=focusWeek();
+ const fallback=focus.id===3?(taskDone('3-3')?'backward':'xor'):focus.id===4?'bigram':'week';
+ const key=location.hash.split('/')[1] || state.study?.last || fallback;
  if(key==='week')return -1;
  const i=lessons.findIndex(l=>l[0]===key);
  return i>=0?i:0;
@@ -49,7 +51,7 @@ function studyNav(i){
   `<a href="#overview/${id}" ${i===j?'aria-current="page"':''}><span>0${j+1}</span>${name}</a>`).join('')+'</div>';
 }
 function focusWeek(){
- return weeks.find(w=>w.id===state.study?.week)||((next()?.id||24)>3&&total()?next()||weeks[23]:weeks[2]);
+ return weeks.find(w=>w.id===state.study?.week)||next()||weeks[23];
 }
 function weekRoom(w){
  const following=weeks[w.id];
@@ -70,11 +72,11 @@ function overview(){
  const i=activeLesson(),[id,,title,lead,week]=lessons[i];
  const w=weeks[week-1],nextWeek=next();
  const logged=state.sessions.reduce((sum,s)=>sum+s.minutes,0);
- const unfinished=taskOrder(w).find(i=>!state.done[w.id+'-'+i])??-1;
+ const unfinished=taskOrder(w).find(i=>!taskDone(w.id+'-'+i))??-1;
  const follow=lessons[i+1];
  return `<div class="study">
  ${studyNav(i)}
- <div class="study-head"><div><div class="eyebrow">Week 0${week} &nbsp;/&nbsp; ${w.title}</div><h1>${title}</h1><p>${lead}</p></div>
+ <div class="study-head"><div><div class="eyebrow">Week 0${week} &nbsp;/&nbsp; ${count(w)} of 5 complete &nbsp;/&nbsp; ${w.title}</div><h1>${title}</h1><p>${lead}</p></div>
  ${i===0?'<button id="watch">▷ &nbsp; Watch lesson · 1:15</button>':''}</div>
  ${[xorView,backwardView,bigramView][i]()}
  <div class="study-grid"><section class="card"><div class="eyebrow">Your turn &nbsp; / &nbsp; Week 0${week}</div>
@@ -86,7 +88,7 @@ function overview(){
  <div class="next-lesson"><a class="primary" href="${follow?'#overview/'+follow[0]:'#roadmap/4'}">${follow?'Next · '+follow[1]:'Open the Week 4 project plan'} →</a></div></section></div>
  <div class="card study-bottom"><div><div class="eyebrow">Weekly plan</div><h2>${unfinished<0?'All five tasks checked':esc(w.tasks[unfinished])}</h2>
  <a href="#roadmap/${week}">Week ${week} · ${count(w)}/5 complete →</a></div>
- <div><div class="eyebrow">Your records</div><h2>${total()} of 120 tasks · ${(logged/60).toFixed(1)} hours logged</h2><a href="#journal/${week}">Log a session</a> &nbsp; · &nbsp; <a href="#roadmap/${nextWeek?.id||24}">${nextWeek?'Earliest unfinished week':'Review roadmap'}</a></div></div></div>`;
+ <div><div class="eyebrow">Your records</div><small>${recordLine()}</small><h2>${total()} of 120 tasks · ${(logged/60).toFixed(1)} hours logged</h2><a href="#journal/${week}">Log a session</a> &nbsp; · &nbsp; <a href="#roadmap/${nextWeek?.id||24}">${nextWeek?'Earliest unfinished week':'Review roadmap'}</a></div></div></div>`;
 }
 function checkView(i){
  const prompts=['How many parameters are in a fully connected 3 → 4 → 2 → 1 network with a bias per neuron?','If a = 4, b = 3 and loss = (a × b)², what is the gradient for b?','In “banana”, what is the unsmoothed probability of n after a, including the end marker?'];

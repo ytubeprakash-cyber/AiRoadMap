@@ -34,7 +34,11 @@ Or run `npx vercel` from this folder, then `npx vercel --prod` after reviewing t
 
 ## Data and backups
 
-All progress is saved in browser localStorage under `modelcraft-v1`. No account, backend, API keys or cloud sync. Different devices, browsers and domains have separate progress. Export JSON regularly; import it on your production domain. Import asks before replacing existing progress. Private/incognito storage may be temporary. Clearing browser data removes progress. The small XOR model trains in the browser. Project completion remains self-reported.
+[progress.js](progress.js) contains the completed roadmap task IDs shipped to every device. A checked, read-only task is published. New manual checks, settings, projects, journal entries and notes are local to the browser under `modelcraft-v1`. Importing an old backup cannot uncheck published tasks. No account or backend is needed.
+
+When we finish a task, update the static list on `main` using the original task index in `curriculum.js`. Verify the work against the completed exercise or the notebooks on `branchx`. Publishing a lesson alone does not finish its practice assignment. Run `npm run check`, `npm test` and `npm run build`, then verify the deployed progress page. Keep private notes and study history out of the published list.
+
+ Export JSON regularly; import it on your production domain. Import asks before replacing existing progress. Private/incognito storage may be temporary. Clearing browser data removes progress. The small XOR model trains in the browser. Project completion remains self-reported.
 
 ## Interactive labs
 
