@@ -2,6 +2,49 @@
 
 ![How a model learns. For input 5 and target 10, backpropagation gives a gradient of −75. A learning rate of 0.01 moves the weight from 0.5 to 1.25, raising the prediction from 2.5 to 6.25 and reducing squared loss by 75%.](docs/images/how-a-model-learns.svg)
 
+## How a model learns
+
+The example above has one adjustable number. The **input** `x = 5` and the **target** `y = 10` stay fixed while the model learns what to multiply 5 by.
+
+### 1. Make a prediction
+
+A **model** is a function that turns inputs into predictions. Here the function is `ŷ = x × w`. The **weight** `w` is a **parameter**, a number that training can change. A **prediction** `ŷ` (read “y-hat”) is the model’s current answer.
+
+The **forward pass** runs the calculation with the current weight. Starting at `w = 0.5`, the model predicts `5 × 0.5 = 2.5`.
+
+### 2. Measure the loss
+
+The **error** is the signed difference between prediction and target. Here it’s `2.5 − 10 = −7.5`. The minus sign tells us the prediction is too low.
+
+A **loss function** assigns a cost to that error. **Squared loss** gives equal costs to equally large misses in either direction, and doubling the error makes the cost four times as large. Here `L = (ŷ − y)² = 56.25`.
+
+### 3. Trace the error backward
+
+A **derivative** measures how quickly one quantity changes as another changes. It’s the slope at a particular point on a curve. **Backpropagation** works backward through the forward pass, using the **chain rule** to multiply the slopes along each path.
+
+| Question | Local slope |
+| --- | --- |
+| How does the loss change as the prediction changes? | `dL/dŷ = 2 × (2.5 − 10) = −15` |
+| How does the prediction change as the weight changes? | `dŷ/dw = 5` |
+| How does the loss change as the weight changes? | `dL/dw = −15 × 5 = −75` |
+
+The **gradient** collects the loss derivatives for all trainable parameters. With one weight, it’s just `−75`. The negative sign tells us that increasing the weight a little will lower the loss. In PyTorch, `loss.backward()` computes this gradient and stores it in `w.grad`.
+
+### 4. Update the weight
+
+An **optimizer** uses gradients to update parameters. **Gradient descent** takes a step opposite the gradient. The **learning rate** scales that step. Too small a rate can slow learning, and too large a rate can overshoot the minimum.
+
+```text
+new weight     = weight − learning rate × gradient
+               = 0.5 − 0.01 × (−75) = 1.25
+new prediction = 5 × 1.25 = 6.25
+new loss       = (6.25 − 10)² = 14.0625
+```
+
+**Why did the loss drop by 75%?** The prediction is now 3.75 away from the target, half the original gap of 7.5. Squaring half the gap gives one quarter of the loss. Each new step recomputes the gradient as the weight approaches `2`, where `5 × 2 = 10`.
+
+## Hands-on notebooks
+
 Hands-on notebooks for the [AI Roadmap](https://airoadmap-taupe.vercel.app/#roadmap). Start with a dot product in NumPy, then use the same idea in PyTorch to turn an app session into four scores.
 
 | Lab | What you’ll do |
