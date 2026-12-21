@@ -123,3 +123,139 @@ def xor_mlp(a, b):
 **Try removing ReLU.** The output becomes `(A − B) + (B − A)`, which always equals zero. With ReLU, the negative term becomes zero before it can cancel the positive one.
 
 We chose these weights by hand. The next exercise is to start with random weights and train an MLP to discover a solution from the four examples.
+
+---
+
+![A 2–2–1 network. Each hidden neuron receives A and B. Two weights connect the hidden neurons to the output. Six weights and three biases make nine trainable parameters.](docs/images/xor-network.png)
+
+## Train your first neural network from scratch
+
+Last time we picked weights that solved XOR. This time we give the network just four examples, start with nine random numbers, and let backpropagation do the work. Can it discover that the answer is 1 exactly when the bits differ?
+
+### 1. Count the parameters
+
+The **architecture** is `2 → 2 → 1`. Two input values feed two hidden neurons, which feed one output neuron. Each **weight** scales one incoming signal. Each **bias** shifts the sum, even if all incoming signals are zero.
+
+| Neuron | Incoming weights | Bias | Calculation |
+| --- | --- | --- | --- |
+| H1 | `w1`, `w2` | `b1` | `ReLU(w1 × A + w2 × B + b1)` |
+| H2 | `w3`, `w4` | `b2` | `ReLU(w3 × A + w4 × B + b2)` |
+| Output | `v1`, `v2` | `b3` | `v1 × H1 + v2 × H2 + b3` |
+
+That gives **6 weights + 3 biases = 9 trainable parameters**. The two input values are data. Training leaves them alone.
+
+### 2. Follow the first update
+
+Start with `A = 0`, `B = 1`. The target is 1. Here’s the first forward pass with values rounded for readability.
+
+```text
+H1     = ReLU( 0.405 + 0.304) = 0.709
+H2     = ReLU(−0.458 − 0.488) = 0
+Score  = 0.468 × 0.709 + 0.317 × 0 − 0.394 ≈ −0.062
+```
+
+The output is a raw **score**, so it can be negative. We use 0.5 as the cutoff for predicting class 1. This first guess gets the label wrong.
+
+The network processes all four examples as one **batch**. We square each prediction error and average the four results to get the **mean squared error (MSE)**. One complete pass through the dataset is an **epoch**. Here each epoch produces one update.
+
+Backpropagation gives the output bias a gradient of about `−1.489`. With a learning rate of `0.1`, its new value is `−0.394 − 0.1 × (−1.489) ≈ −0.245`. All nine parameters follow the same rule, each with its own gradient. After the update, the score for `01` rises to `0.145`.
+
+### Watch the machine learn
+
+[![Animated preview of four XOR predictions moving toward target rings while loss falls over 200 updates. Open the full 75-second video.](docs/images/xor-preview.gif)](https://raw.githubusercontent.com/ytubeprakash-cyber/AiRoadMap/branchx/docs/videos/watch-xor-learn.mp4)
+
+**[Watch the full video · 1 min 15 sec · MP4](https://raw.githubusercontent.com/ytubeprakash-cyber/AiRoadMap/branchx/docs/videos/watch-xor-learn.mp4)** · [Video file on GitHub](docs/videos/watch-xor-learn.mp4)
+
+Watch the third row, `10`, at **0:38**. Its score crosses 0.5 at step 11. For the first time all four labels are correct, yet that score is barely halfway to its target of 1. The loss keeps rewarding smaller errors.
+
+| Updates | 00 → 0 | 01 → 1 | 10 → 1 | 11 → 0 | MSE |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | −0.252 | −0.062 | −0.270 | −0.394 | 0.73966057 |
+| 1 | −0.075 | 0.145 | −0.097 | −0.245 | 0.50036035 |
+| 10 | 0.380 | 0.712 | 0.489 | 0.271 | 0.14051782 |
+| **11** | **0.382** | **0.717** | **0.512** | **0.271** | **0.13433229** |
+| 50 | 0.209 | 0.856 | 0.847 | 0.125 | 0.02592504 |
+| 100 | 0.044 | 0.966 | 0.981 | 0.022 | 0.00098996 |
+| 200 | 0.001 | 0.999 | 0.999 | 0.001 | 0.00000084 |
+
+### 3. Look inside the trained network
+
+At **0:53**, follow the two hidden neurons. The values below are rounded to three decimals.
+
+| Input | H1 | H2 | Final score | Score after training without ReLU |
+| --- | ---: | ---: | ---: | ---: |
+| 00 | 0.000 | 0.000 | 0.001 | 0.497 |
+| 01 | **0.943** | 0.000 | 0.999 | 0.501 |
+| 10 | 0.000 | **0.938** | 0.999 | 0.499 |
+| 11 | 0.000 | 0.000 | 0.001 | 0.503 |
+
+H1 responds to `01`. H2 responds to `10`. The network discovered these two useful patterns from the examples. That’s **representation learning**. It even assigned the neurons the opposite roles from our hand-written solution.
+
+At **1:05**, compare a second run with the same initial numbers, data and learning rate. Removing ReLU leaves a single affine function. Its scores settle near 0.5 and its MSE approaches 0.25. This is a useful example of **convergence**. Training can settle down even when the model cannot express the rule.
+
+### 4. Reproduce the experiment
+
+Run the `class Value` cell in the [backpropagation notebook](notebooks/week03_backprop.ipynb), then paste the code below into a new cell. **Initialization** sets the starting weights and biases. Seed 14 reproduces this run. Try a different seed to see how sensitive two hidden neurons can be to their starting values.
+
+<details>
+<summary><strong>Python · Train both networks and inspect the hidden values</strong></summary>
+
+```python
+import random
+
+data = [(0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 0)]
+
+def train(use_relu=True, seed=14):
+    rng = random.Random(seed)
+    params = [Value(rng.uniform(-1, 1)) for _ in range(9)]
+    w1, w2, b1, w3, w4, b2, v1, v2, b3 = params
+
+    def activate(z):
+        return z if not use_relu or z.data > 0 else Value(0)
+
+    for step in range(201):
+        loss = Value(0)
+        rows = []
+        for a, b, target in data:
+            h1 = activate(w1*a + w2*b + b1)
+            h2 = activate(w3*a + w4*b + b2)
+            prediction = v1*h1 + v2*h2 + b3
+            error = prediction + (-target)
+            loss = loss + error*error
+            rows.append((h1.data, h2.data, prediction.data))
+        loss = loss * 0.25
+
+        # Record the scores before the next update.
+        yield step, loss.data, rows, [p.data for p in params]
+        if step == 200:
+            break
+
+        # Clear old gradients, backpropagate, then update all nine parameters.
+        for p in params:
+            p.grad = 0
+        loss.backward()
+        for p in params:
+            p.data -= 0.1 * p.grad
+
+for step, mse, rows, weights in train():
+    if step in (0, 1, 10, 11, 50, 100, 200):
+        print(step, f"{mse:.8f}", [round(r[2], 3) for r in rows])
+
+for active in (True, False):
+    _, mse, rows, _ = list(train(use_relu=active))[-1]
+    print("ReLU", active, "MSE", f"{mse:.8f}")
+    for (a, b, target), (h1, h2, score) in zip(data, rows):
+        print(a, b, "hidden", round(h1, 3), round(h2, 3),
+              "score", round(score, 3), "label", int(score >= 0.5))
+```
+
+</details>
+
+**Try it yourself.** For a fully connected `3 → 4 → 2 → 1` network, count the weights and biases separately. Each neuron after the input layer adds one bias.
+
+<details>
+<summary>Check your count</summary>
+
+There are `3 × 4 + 4 × 2 + 2 × 1 = 22` weights and `4 + 2 + 1 = 7` biases, giving **29 trainable parameters**.
+
+</details>
