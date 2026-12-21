@@ -1,5 +1,7 @@
 # Modelcraft Lab
 
+![How a model learns. For input 5 and target 10, backpropagation gives a gradient of −75. A learning rate of 0.01 moves the weight from 0.5 to 1.25, raising the prediction from 2.5 to 6.25 and reducing squared loss by 75%.](docs/images/how-a-model-learns.svg)
+
 Hands-on notebooks for the [AI Roadmap](https://airoadmap-taupe.vercel.app/#roadmap). Start with a dot product in NumPy, then use the same idea in PyTorch to turn an app session into four scores.
 
 | Lab | What you’ll do |

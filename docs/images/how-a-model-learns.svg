@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="750" viewBox="0 0 1080 750" role="img" aria-labelledby="title desc">
+  <title id="title">How a model learns</title>
+  <desc id="desc">For input 5 and target 10, a weight of 0.5 predicts 2.5. The squared loss is 56.25. Backpropagation gives a gradient of −75. Gradient descent with learning rate 0.01 moves the weight to 1.25, giving a prediction of 6.25 and a loss of 14.0625. Repeating the update brings the weight toward 2.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#101f35"/><stop offset="1" stop-color="#091320"/>
+    </linearGradient>
+    <linearGradient id="curve">
+      <stop stop-color="#ffbd72"/><stop offset=".27" stop-color="#87caff"/>
+      <stop offset=".51" stop-color="#59e6c0"/><stop offset="1" stop-color="#89b4e5"/>
+    </linearGradient>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1.3" fill="#93acce" opacity=".22"/>
+    </pattern>
+    <style>
+      text { font-family:Arial,'Liberation Sans',sans-serif; fill:#f7faff }
+      .heading { font-size:26px; font-weight:700 }
+      .body { font-size:21px; fill:#c3d2e5 }
+      .eq { font-size:24px; font-weight:700 }
+      .small { font-size:18px; fill:#bfd0e4 }
+
+      .num { font-size:20px; font-weight:700; fill:#0d1a2a; text-anchor:middle }
+      .gold { fill:#ffbd72 }
+      .blue { fill:#8bcfff }
+      .mint { fill:#60e7c4 }
+    </style>
+  </defs>
+  <rect width="1080" height="750" rx="24" fill="url(#bg)"/>
+  <rect x="740" y="12" width="314" height="120" fill="url(#dots)"/>
+  <text x="42" y="67" font-size="50" font-weight="700" letter-spacing="-1.4">How a model learns</text>
+  <text x="44" y="108" font-size="24" class="body" style="font-size:24px">What weight turns an input of <tspan fill="#fff" font-weight="700">5</tspan> into a prediction of <tspan fill="#fff" font-weight="700">10</tspan>?</text>
+  <!-- A single learnable multiplier. -->
+  <g transform="translate(758 68)">
+    <path d="M40 0 H92 M178 0 H228 M84 -6 L92 0 L84 6 M220 -6 L228 0 L220 6" fill="none" stroke="#9db8d6" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="13" r="26" fill="#203b57" stroke="#8bcfff" stroke-width="2"/>
+    <rect x="96" y="-26" width="80" height="52" rx="13" fill="#23374d" stroke="#ffbd72" stroke-width="2"/>
+    <circle cx="257" r="26" fill="#123a3b" stroke="#60e7c4" stroke-width="2"/>
+    <g text-anchor="middle" font-size="25" font-weight="700">
+      <text x="13" y="9" class="blue">5</text><text x="136" y="9" class="gold">× w</text><text x="257" y="9" class="mint">10</text>
+    </g>
+  </g>
+  <path d="M44 137 H1036" stroke="#34495f" stroke-width="1.5"/>
+  <!-- One training step. -->
+  <path d="M64 194 V529" stroke="#43607a" stroke-width="2.5"/>
+  <g transform="translate(64 190)">
+    <circle r="21" fill="#ffbd72"/><text y="7" class="num">1</text>
+    <text x="40" y="8" class="heading">Make a prediction</text>
+    <text x="40" y="40" class="body">Start with a weight of 0.5.</text>
+    <text x="40" y="73" class="eq">5 × 0.5 = <tspan class="gold">2.5</tspan></text>
+  </g>
+  <g transform="translate(64 304)">
+    <circle r="21" fill="#ffbd72"/><text y="7" class="num">2</text>
+    <text x="40" y="8" class="heading">Measure the loss</text>
+    <text x="40" y="40" class="body">Square the gap from the target.</text>
+    <text x="40" y="73" class="eq">(2.5 − 10)² = <tspan class="gold">56.25</tspan></text>
+  </g>
+  <g transform="translate(64 418)">
+    <circle r="21" fill="#8bcfff"/><text y="7" class="num">3</text>
+    <text x="40" y="8" class="heading">Backpropagate</text>
+    <text x="40" y="40" class="body">Find the loss gradient at w = 0.5.</text>
+    <text x="40" y="73" class="eq">2 × (2.5 − 10) × 5 = <tspan class="blue">−75</tspan></text>
+  </g>
+  <g transform="translate(64 532)">
+    <circle r="21" fill="#8bcfff"/><text y="7" class="num">4</text>
+    <text x="40" y="8" class="heading">Update the weight</text>
+    <text x="40" y="40" class="body">Use a learning rate of 0.01.</text>
+    <text x="40" y="73" class="eq">0.5 − 0.01 × (−75) = <tspan class="blue">1.25</tspan></text>
+  </g>
+  <!-- L(w) = 25(w − 2)^2. Plot coordinates: x = 568 + 120w, y = 513 − 4L. -->
+  <rect x="515" y="165" width="522" height="451" rx="18" fill="#162840" stroke="#2b415b"/>
+  <text x="543" y="206" class="heading">Why increase the weight?</text>
+  <text x="543" y="239" class="body">At the start, the slope is negative. A</text>
+  <text x="543" y="266" class="body">small increase in w lowers the loss.</text>
+  <path d="M586 288 H1010 M586 456.75 H1010" stroke="#405673" stroke-dasharray="4 6"/>
+  <path d="M586 513 H1010" stroke="#6e89a2" stroke-width="1.5"/>
+  <g text-anchor="end" class="small">
+    <text x="578" y="295" class="small">56.25</text>
+    <text x="578" y="463" class="small">14.06</text>
+    <text x="578" y="519" class="small">0</text>
+  </g>
+  <path d="M628 288 V513 M718 456.75 V513" stroke="#728ca8" stroke-width="1.6" stroke-dasharray="5 6"/>
+  <path d="M628 288 Q808 738 988 288" stroke="url(#curve)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <g stroke="#162840" stroke-width="3.5">
+    <circle cx="628" cy="288" r="9" fill="#ffbd72"/>
+    <circle cx="718" cy="456.75" r="9" fill="#8bcfff"/>
+    <circle cx="808" cy="513" r="9" fill="#60e7c4"/>
+  </g>
+  <g font-size="19" font-weight="700">
+    <text x="656" y="313" class="gold">Start</text>
+    <text x="732" y="444" class="blue">One update</text>
+    <text x="885" y="501" class="mint">Zero loss</text>
+  </g>
+  <path d="M820 513 H851 L865 497 H876" stroke="#60e7c4" stroke-width="1.5" fill="none"/>
+  <g font-size="19" font-weight="700" text-anchor="middle">
+    <text x="628" y="544" class="gold">0.5</text>
+    <text x="718" y="544" class="blue">1.25</text>
+    <text x="808" y="544" class="mint">2</text>
+  </g>
+  <text x="1010" y="544" text-anchor="end" class="small">Weight (w)</text>
+  <text x="776" y="590" text-anchor="middle" class="body">Squared loss = (5 × w − 10)²</text>
+  <rect x="42" y="643" width="995" height="82" rx="15" fill="#10363b"/>
+  <g transform="translate(85 684)" stroke="#60e7c4" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" fill="none">
+    <path d="M17 -3 A17 17 0 1 0 13 11 M17 -15 V-3 H5"/>
+  </g>
+  <text x="125" y="678" font-size="23" font-weight="700">The next prediction is <tspan class="mint">6.25</tspan>. The loss drops by <tspan class="mint">75%</tspan>.</text>
+  <text x="125" y="707" class="body">Repeat with the new weight. As it approaches 2, the prediction approaches 10.</text>
+</svg>
