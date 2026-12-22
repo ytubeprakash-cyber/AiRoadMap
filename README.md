@@ -259,3 +259,64 @@ for active in (True, False):
 There are `3 × 4 + 4 × 2 + 2 × 1 = 22` weights and `4 + 2 + 1 = 7` biases, giving **29 trainable parameters**.
 
 </details>
+
+---
+
+## Why gradients add up
+
+In the XOR training loop above, `error * error` uses the same value twice. How does `backward()` account for both uses? Let's follow one number through a square and an addition.
+
+```mermaid
+flowchart TD
+    Z["loss = z = 20 · gradient 1"] -->|"through y + x"| Y["y = x × x = 16 · gradient 1"]
+    Z -->|"directly to x"| D["Addition contributes 1"]
+    Y --> A["Left input contributes 1 × 4"]
+    Y --> B["Right input contributes 1 × 4"]
+    A --> X["One shared x · gradient 4 + 4 + 1 = 9"]
+    B --> X
+    D --> X
+```
+
+### 1. Where does the loss come from?
+
+```python
+x = 4
+y = x * x    # 16
+z = y + x    # 20
+loss = z
+```
+
+For this exercise, we choose `z` as the quantity to differentiate. Writing `loss = z` gives the same number a second name. If `z` increases by 1, the loss increases by 1. That's why the backward pass starts with `dLoss/dz = 1`.
+
+### 2. Follow all three contributions
+
+**Addition** passes the incoming gradient to both inputs. In `z = y + x`, that gives `y` a gradient of 1 and sends 1 directly to `x`.
+
+**Multiplication** sends each input the incoming gradient times the other input. In `y = x * x`, both inputs are the same `x`. Each contributes `1 × 4 = 4`.
+
+| Variable | Forward value | Gradient of the loss |
+| --- | ---: | ---: |
+| `z` | 20 | 1 |
+| `y` | 16 | 1 |
+| `x` | 4 | **4 + 4 + 1 = 9** |
+
+This is **gradient accumulation**. The `Value` class uses `+=` so each contribution adds to the ones already there. Using `=` would overwrite earlier contributions.
+
+**Check with calculus.** Since `loss = x² + x`, its derivative is `2x + 1`. At `x = 4`, that's `2 × 4 + 1 = 9`. So a small increase of 0.001 in `x` should increase the loss by about 0.009.
+
+### 3. Check it in the notebook
+
+Run the `class Value` cell in the [backpropagation notebook](notebooks/week03_backprop.ipynb), then try this in a fresh cell.
+
+```python
+x = Value(4)
+y = x * x
+z = y + x
+loss = z
+loss.backward()
+
+print(x.grad, y.grad, z.grad)  # 9.0 1.0 1.0
+assert (x.grad, y.grad, z.grad) == (9, 1, 1)
+```
+
+**Try it yourself.** What would `x.grad` be if you changed the last addition to `z = y + x + x`? Predict it first, then rerun the cell with a fresh `x` and update the assertion.
