@@ -2,7 +2,7 @@ import vm from 'node:vm';import{readFileSync}from'node:fs';import assert from'no
 const elements=new Map();const storage=new Map();
 const document={querySelectorAll:()=>[],querySelector:s=>{if(!elements.has(s))elements.set(s,{innerHTML:'',textContent:'',value:s==='#input-a'?'2':s==='#words'?'banana':'',checked:false,style:{},parentElement:{setAttribute(){}},classList:{add(){},remove(){}}});return elements.get(s)},addEventListener(){}};
 const context=vm.createContext({document,location:{hash:''},window:{addEventListener(){}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},console,Date,JSON,setTimeout,Number,Math,Object,String,Array,confirm:()=>true});
-vm.runInContext(readFileSync('curriculum.js','utf8')+'\n'+readFileSync('labs.js','utf8')+'\n'+readFileSync('recall.js','utf8')+'\n'+readFileSync('study.js','utf8')+'\n'+readFileSync('progress.js','utf8')+'\n'+readFileSync('app.js','utf8'),context);
+vm.runInContext(readFileSync('curriculum.js','utf8')+'\n'+readFileSync('labs.js','utf8')+'\n'+readFileSync('recall.js','utf8')+'\n'+readFileSync('study.js','utf8')+'\n'+readFileSync('progress.js','utf8')+'\n'+readFileSync('retention.js','utf8')+'\n'+readFileSync('resume.js','utf8')+'\n'+readFileSync('app.js','utf8'),context);
 vm.runInContext(`
 if(weeks.length!==24||weeks.reduce((n,w)=>n+w.tasks.length,0)!==120)throw Error('Invalid curriculum');
 for(const p of navigation){location.hash='#'+p[0];filter='All';render();if(!$('#content').innerHTML.length)throw Error('Empty view '+p[0])}
@@ -38,6 +38,15 @@ if(!$('#reverse-result').innerHTML.includes('96'))throw Error('Reverse pass');
 if(!tasks(weeks[3]).startsWith('<label')||tasks(weeks[3]).indexOf('4-1')>tasks(weeks[3]).indexOf('4-0'))throw Error('Split before training');
 state.notes['recall-3']='<hello>';if(!recallCard(3).includes('&lt;hello&gt;'))throw Error('Unsafe recall text');
 const allKeys=weeks.flatMap(w=>w.tasks.map((_,i)=>w.id+'-'+i));
+const cvTest=retentionExperiment();
+if(cvTest.correct!==43||cvTest.baseline!==21||cvTest.n!==45||cvTest.best.rate!==1)throw Error('Check CV results against the browser model');
+if(cvTest.probability([-1,0,0])>=cvTest.probability([1,0,0]))throw Error('Unexpected feature effect');
+location.hash='#resume';state.projects[0]={status:'Complete',evidence:'secret-draft'};
+if(!resumeView().includes('Saurav Prakash')||resumeView().includes('secret-draft')||cvPlans.some(p=>resumeView().includes(p.name)))throw Error('Public resume scope');
+location.hash='#resume/next';
+if(!cvPlans.every(p=>resumeView().includes(p.name))||resumeView().includes('secret-draft'))throw Error('Planned builds');
+location.hash='#resume/demo';
+if(!resumeView().includes('43 of 45'))throw Error('Demo evaluation');
 const publishedCount=publishedTaskIds.length;
 if(new Set(publishedTaskIds).size!==publishedCount||!publishedTaskIds.every(key=>allKeys.includes(key)))throw Error('Invalid published IDs');
 if(total()!==publishedCount)throw Error('Clean device baseline');
@@ -59,4 +68,4 @@ if(!validImport(JSON.parse(JSON.stringify(state))))throw Error('Roundtrip valida
 if(validImport({version:1}))throw Error('Invalid backup accepted');
 state.sessions.push({date:'2026-11-17',week:'<script>',minutes:1,text:'bad'});if(validImport(state))throw Error('Invalid session accepted');
 `,context);
-assert.ok(storage.size===1);console.log('PASS: nine views, five labs (GD, BPE, sampling, retrieval, agent logic), 24 weeks / 120 tasks with concepts, progress, backup roundtrip and invalid-import rejection.');
+assert.ok(storage.size===1);console.log('PASS: ten views, five labs (GD, BPE, sampling, retrieval, agent logic), 24 weeks / 120 tasks with concepts, progress, backup roundtrip and invalid-import rejection.');

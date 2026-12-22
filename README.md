@@ -92,3 +92,11 @@ The gradient is `−2`, so the next weight is `2 − 0.25 × (−2) = 2.5`. The 
 - `verify.mjs`: run with `npm test`.
 
 Font loading is optional; system fonts work without Google Fonts. Training/inference requires separate compute; Vercel serves this tracker frontend. Check model licenses and GPU provider costs before training.
+
+## Résumé and mobile ML demo
+
+[Current résumé](https://airoadmap-taupe.vercel.app/#resume) · [Classifier](https://airoadmap-taupe.vercel.app/#resume/demo) · [Planned projects](https://airoadmap-taupe.vercel.app/#resume/next)
+
+The current résumé and the target profile are separate. No local fields or completion flags feed either view. Keep verified work in currentCV() and planned builds in cvPlans. After editing the current résumé, print #resume on A4 at 100% without browser headers or footers and replace Saurav-Prakash-Resume.pdf. Check the page count and external links before deploying.
+
+The browser demo trains on synthetic data with a fixed seed. It uses the same feature rule and split sizes as the Week 2 notebook, with its own random generator and zero initialization. The tests verify the held-out results quoted in the résumé.
